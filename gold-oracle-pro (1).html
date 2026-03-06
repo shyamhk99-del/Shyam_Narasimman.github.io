@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Oracle Pro — Deep Analysis & Future Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --gold-1: #f5c842; --gold-2: #d4a017; --gold-3: #8B6914; --gold-4: #3d2c07;
+  --bg-deep: #080704; --bg-mid: #100d06; --bg-card: #161109; --bg-card2: #1c1609;
+  --text-main: #f0e4c3; --text-dim: #9e8a62; --text-muted: #5c4e33;
+  --border: rgba(212,160,23,0.14); --border-bright: rgba(245,200,66,0.4);
+  --red: #e05555; --green: #4caf7d; --blue: #5b9cdb;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-main); font-family:'Crimson Pro',serif; min-height:100vh; overflow-x:hidden; }
+body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events:none; z-index:9999; opacity:0.5; }
+
+/* NAV TABS */
+.nav { position:sticky; top:0; z-index:500; background:rgba(8,7,4,0.97); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 32px; gap:0; }
+.nav-logo { font-family:'Cinzel',serif; font-size:14px; font-weight:900; letter-spacing:0.1em; background:linear-gradient(90deg,var(--gold-1),var(--gold-2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-right:32px; white-space:nowrap; padding:16px 0; }
+.nav-tab { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; border-top:none; border-left:none; border-right:none; background:none; white-space:nowrap; }
+.nav-tab.active { color:var(--gold-1); border-bottom-color:var(--gold-1); }
+.nav-tab:hover { color:var(--text-main); }
+.nav-right { margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); display:flex; align-items:center; gap:16px; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); animation:blink 1.4s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* PAGES */
+.page { display:none; padding:32px 32px 60px; max-width:1440px; margin:0 auto; animation:fadeIn .3s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* SECTION LABEL */
+.sec { font-family:'Cinzel',serif; font-size:10px; letter-spacing:.35em; color:var(--text-muted); text-transform:uppercase; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+.sec span { color:var(--gold-2); }
+
+/* CARD */
+.card { background:var(--bg-card); border:1px solid var(--border); border-radius:3px; padding:22px; position:relative; overflow:hidden; }
+.card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--gold-3),transparent); }
+
+/* GRID HELPERS */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+.g4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:18px; }
+.mb { margin-bottom:18px; }
+
+/* HERO STRIP */
+.price-strip { display:grid; grid-template-columns:1fr 1fr 1fr; gap:2px; background:var(--border); border:1px solid var(--border-bright); border-radius:3px; overflow:hidden; margin-bottom:18px; }
+.ps-cell { background:var(--bg-card); padding:22px 26px; }
+.ps-cell.feat { background:linear-gradient(135deg,#1c1609,#110d05); }
+.ps-karat { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.25em; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; }
+.ps-price { font-family:'Cinzel',serif; font-size:34px; font-weight:700; color:var(--gold-1); }
+.ps-cell.feat .ps-price { font-size:40px; }
+.ps-unit { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted); margin-top:4px; }
+.ps-change { font-family:'JetBrains Mono',monospace; font-size:11px; padding:3px 9px; border-radius:10px; display:inline-block; margin-top:8px; }
+.down { background:rgba(224,85,85,.13); color:var(--red); border:1px solid rgba(224,85,85,.25); }
+.up { background:rgba(76,175,125,.13); color:var(--green); border:1px solid rgba(76,175,125,.25); }
+
+/* STAT CELLS */
+.stat { padding:16px 20px; background:var(--bg-card); border:1px solid var(--border); border-radius:3px; }
+.stat-l { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.2em; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; }
+.stat-v { font-family:'Cinzel',serif; font-size:22px; color:var(--text-main); }
+.stat-s { font-family:'JetBrains Mono',monospace; font-size:10px; margin-top:4px; }
+.bull { color:var(--green); } .bear { color:var(--red); } .neut { color:var(--gold-2); }
+
+/* FACTOR ROW */
+.frow { display:flex; align-items:center; padding:9px 12px; background:var(--bg-mid); border:1px solid var(--border); border-radius:2px; margin-bottom:8px; gap:10px; }
+.fn { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); letter-spacing:.04em; flex:1.2; }
+.fb { flex:2; height:3px; background:rgba(255,255,255,.05); border-radius:2px; overflow:hidden; }
+.fbf { height:100%; border-radius:2px; }
+.fv { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; min-width:80px; text-align:right; }
+.fi { font-size:13px; margin-right:6px; }
+
+/* PREDICTION BARS */
+.pred-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.pl { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.15em; color:var(--text-dim); min-width:80px; }
+.pb { flex:1; height:6px; background:rgba(255,255,255,.04); border-radius:3px; overflow:hidden; position:relative; }
+.pbf { height:100%; border-radius:3px; transition:width 1s ease; }
+.pv { font-family:'JetBrains Mono',monospace; font-size:11px; min-width:115px; text-align:right; }
+
+/* SIGNAL */
+.signal-ring { width:110px; height:110px; border-radius:50%; border:2.5px solid; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; animation:rglow 3s ease-in-out infinite; }
+@keyframes rglow { 0%,100%{filter:drop-shadow(0 0 8px currentColor)} 50%{filter:drop-shadow(0 0 20px currentColor)} }
+
+/* TABLE */
+table { width:100%; border-collapse:collapse; }
+th { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.2em; color:var(--text-muted); text-transform:uppercase; padding:7px 10px; text-align:left; border-bottom:1px solid var(--border); }
+td { font-family:'JetBrains Mono',monospace; font-size:11px; padding:9px 10px; border-bottom:1px solid rgba(212,160,23,.05); color:var(--text-main); }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(212,160,23,.03); }
+
+/* CALENDAR */
+.cal-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; margin-top:14px; }
+.cal-m { text-align:center; border-radius:3px; padding:12px 6px; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; border:1px solid; cursor:default; }
+.cal-buy { background:rgba(76,175,125,.13); border-color:rgba(76,175,125,.3); color:var(--green); }
+.cal-hold { background:rgba(212,160,23,.1); border-color:rgba(212,160,23,.25); color:var(--gold-2); }
+.cal-sell { background:rgba(224,85,85,.12); border-color:rgba(224,85,85,.25); color:var(--red); }
+.cal-caution { background:rgba(91,156,219,.1); border-color:rgba(91,156,219,.25); color:var(--blue); }
+.cal-m .cal-icon { font-size:16px; display:block; margin-bottom:4px; }
+
+/* ALERT BOX */
+.alert { padding:12px 16px; border-radius:2px; border-left:3px solid; margin-bottom:12px; font-size:14px; line-height:1.6; }
+.alert strong { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.2em; text-transform:uppercase; display:block; margin-bottom:3px; }
+.a-warn { border-color:var(--gold-2); background:rgba(212,160,23,.07); }
+.a-bad { border-color:var(--red); background:rgba(224,85,85,.07); }
+.a-good { border-color:var(--green); background:rgba(76,175,125,.07); }
+.a-info { border-color:var(--blue); background:rgba(91,156,219,.07); }
+
+/* CALCULATOR */
+label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.2em; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px; }
+input, select { width:100%; background:var(--bg-mid); border:1px solid var(--border); color:var(--text-main); padding:9px 12px; font-family:'JetBrains Mono',monospace; font-size:12px; border-radius:2px; outline:none; transition:border-color .2s; }
+input:focus, select:focus { border-color:var(--gold-2); }
+select option { background:var(--bg-card); }
+.btn { background:linear-gradient(135deg,var(--gold-2),var(--gold-3)); color:var(--bg-deep); border:none; padding:9px 22px; font-family:'Cinzel',serif; font-size:11px; letter-spacing:.15em; font-weight:700; border-radius:2px; cursor:pointer; transition:all .2s; text-transform:uppercase; }
+.btn:hover { background:linear-gradient(135deg,var(--gold-1),var(--gold-2)); box-shadow:0 4px 18px rgba(212,160,23,.35); transform:translateY(-1px); }
+.calc-out { margin-top:14px; padding:14px 18px; background:var(--bg-mid); border:1px solid var(--border-bright); border-radius:2px; display:none; }
+
+/* YEAR CHART WRAPPER */
+.chart-h200 { height:200px; position:relative; margin-top:14px; }
+.chart-h260 { height:260px; position:relative; margin-top:14px; }
+.chart-h300 { height:300px; position:relative; margin-top:14px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-track { background:var(--bg-deep); } ::-webkit-scrollbar-thumb { background:var(--gold-3); border-radius:2px; }
+
+/* SCENARIO CARDS */
+.scenario { padding:16px 18px; border-radius:3px; border:1px solid; margin-bottom:12px; }
+.sc-bull { border-color:rgba(76,175,125,.25); background:rgba(76,175,125,.05); }
+.sc-base { border-color:rgba(212,160,23,.25); background:rgba(212,160,23,.05); }
+.sc-bear { border-color:rgba(224,85,85,.25); background:rgba(224,85,85,.05); }
+.sc-title { font-family:'Cinzel',serif; font-size:13px; font-weight:700; margin-bottom:6px; }
+.sc-price { font-family:'Cinzel',serif; font-size:22px; margin:8px 0 4px; }
+.sc-prob { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); }
+
+/* TIMELINE */
+.timeline { position:relative; padding-left:24px; margin-top:14px; }
+.timeline::before { content:''; position:absolute; left:8px; top:0; bottom:0; width:1px; background:linear-gradient(180deg,var(--gold-2),transparent); }
+.tl-item { position:relative; margin-bottom:18px; }
+.tl-dot { position:absolute; left:-20px; top:4px; width:8px; height:8px; border-radius:50%; border:1px solid var(--gold-2); background:var(--gold-3); }
+.tl-date { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.15em; color:var(--gold-2); margin-bottom:4px; }
+.tl-title { font-family:'Cinzel',serif; font-size:13px; font-weight:700; margin-bottom:3px; }
+.tl-body { font-size:13px; color:var(--text-dim); line-height:1.55; }
+
+/* KEY-VALUE */
+.kv { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid rgba(212,160,23,.07); }
+.kv:last-child { border-bottom:none; }
+.kk { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); letter-spacing:.06em; }
+.kval { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; }
+
+/* DECISION MATRIX */
+.dmatrix { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:14px; }
+.dm-cell { padding:16px; border-radius:3px; border:1px solid var(--border); background:var(--bg-mid); }
+.dm-title { font-family:'Cinzel',serif; font-size:12px; font-weight:700; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.dm-li { font-size:13px; line-height:1.6; color:var(--text-dim); margin-bottom:6px; padding-left:12px; position:relative; }
+.dm-li::before { content:'—'; position:absolute; left:0; color:var(--gold-3); }
+
+/* MOBILE */
+@media(max-width:768px) {
+  .g2,.g3,.g4 { grid-template-columns:1fr; }
+  .price-strip { grid-template-columns:1fr; }
+  .cal-grid { grid-template-columns:repeat(6,1fr); }
+  .dmatrix { grid-template-columns:1fr; }
+  .nav { overflow-x:auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">⬡ Gold Oracle Pro</div>
+  <button class="nav-tab active" onclick="showPage('today',this)">Today</button>
+  <button class="nav-tab" onclick="showPage('predict',this)">Predictions</button>
+  <button class="nav-tab" onclick="showPage('seasonal',this)">Seasonality</button>
+  <button class="nav-tab" onclick="showPage('drivers',this)">Drivers</button>
+  <button class="nav-tab" onclick="showPage('strategy',this)">Strategy</button>
+  <button class="nav-tab" onclick="showPage('calc',this)">Calculator</button>
+  <div class="nav-right">
+    <div class="live-dot"></div>
+    <span id="clock">—</span>
+    <span style="color:var(--text-muted);">IST · Coimbatore</span>
+  </div>
+</nav>
+
+<!-- ══════════════════ PAGE 1: TODAY ══════════════════ -->
+<div class="page active" id="pg-today">
+
+  <div class="price-strip">
+    <div class="ps-cell feat">
+      <div class="ps-karat">24 Karat — 99.9% Pure</div>
+      <div class="ps-price">₹15,876</div>
+      <div class="ps-unit">per gram · Coimbatore · excl. GST</div>
+      <div class="ps-change down">▼ ₹770 today &nbsp;|&nbsp; ▼ 8.3% from peak</div>
+      <div style="margin-top:10px;font-family:'Cinzel',serif;font-size:20px;color:var(--gold-3);">₹1,58,760 <span style="font-size:11px;color:var(--text-muted);">/ 10 grams</span></div>
+    </div>
+    <div class="ps-cell">
+      <div class="ps-karat">22 Karat — KDM / Hallmark</div>
+      <div class="ps-price">₹15,120</div>
+      <div class="ps-unit">per gram · excl. GST</div>
+      <div class="ps-change down">▼ ₹700 today</div>
+      <div style="margin-top:10px;font-family:'Cinzel',serif;font-size:18px;color:var(--gold-3);">₹1,51,200 <span style="font-size:11px;color:var(--text-muted);">/ 10g</span></div>
+    </div>
+    <div class="ps-cell">
+      <div class="ps-karat">18 Karat — 75% Pure</div>
+      <div class="ps-price">₹13,039</div>
+      <div class="ps-unit">per gram · excl. GST</div>
+      <div class="ps-change down">▼ ₹580 today</div>
+      <div style="margin-top:10px;font-family:'Cinzel',serif;font-size:18px;color:var(--gold-3);">₹1,30,390 <span style="font-size:11px;color:var(--text-muted);">/ 10g</span></div>
+    </div>
+  </div>
+
+  <div class="g4 mb">
+    <div class="stat">
+      <div class="stat-l">Comex Spot</div>
+      <div class="stat-v">$5,130</div>
+      <div class="stat-s bear">▼ 1.0% · $52/oz</div>
+    </div>
+    <div class="stat">
+      <div class="stat-l">MCX April Futures</div>
+      <div class="stat-v">₹1,62,110</div>
+      <div class="stat-s bear">▼ ₹770 / 10g</div>
+    </div>
+    <div class="stat">
+      <div class="stat-l">USD / INR</div>
+      <div class="stat-v">₹92.25</div>
+      <div class="stat-s neut">Stable today</div>
+    </div>
+    <div class="stat">
+      <div class="stat-l">1-Year Return</div>
+      <div class="stat-v bull">+91.65%</div>
+      <div class="stat-s neut">Outperforms all assets</div>
+    </div>
+  </div>
+
+  <div class="g2 mb">
+    <div class="card">
+      <div class="sec"><span>◈</span> 8-Day Price Chart (22K ₹/gram)</div>
+      <div class="chart-h200"><canvas id="c1"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="sec"><span>◈</span> Today's Signal</div>
+      <div style="text-align:center;padding:10px 0;">
+        <div class="signal-ring" style="border-color:var(--gold-2);color:var(--gold-2);">
+          <div style="font-family:'Cinzel',serif;font-size:22px;font-weight:900;color:var(--gold-2);">HOLD</div>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--text-muted);">RECOMMENDATION · 06 MARCH 2026</div>
+        <div style="margin:12px auto 0;max-width:220px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);">Confidence: 72%</div>
+          <div style="height:4px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:6px;overflow:hidden;"><div style="width:72%;height:100%;background:var(--gold-2);border-radius:2px;"></div></div>
+        </div>
+        <div style="margin-top:14px;font-size:14px;color:var(--text-dim);line-height:1.55;">Correction day 5. Gold is <strong style="color:var(--text-main);">8.3% below its all-time high</strong>.<br>Structural bull trend intact. Wait for stabilisation near ₹14,800–₹15,000 before buying.</div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div style="padding:10px;background:var(--bg-mid);border:1px solid rgba(76,175,125,.2);border-radius:2px;text-align:center;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-muted);">SUPPORT</div>
+            <div style="font-family:'Cinzel',serif;font-size:16px;color:var(--green);">₹14,500</div>
+          </div>
+          <div style="padding:10px;background:var(--bg-mid);border:1px solid rgba(212,160,23,.3);border-radius:2px;text-align:center;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-muted);">CURRENT</div>
+            <div style="font-family:'Cinzel',serif;font-size:16px;color:var(--gold-1);">₹15,120</div>
+          </div>
+          <div style="padding:10px;background:var(--bg-mid);border:1px solid rgba(224,85,85,.2);border-radius:2px;text-align:center;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-muted);">ALL-TIME HIGH</div>
+            <div style="font-family:'Cinzel',serif;font-size:16px;color:var(--red);">₹17,309</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span>◈</span> Today's Key Alerts</div>
+    <div class="g3">
+      <div class="alert a-bad"><strong>⚠ Day 5 of Correction</strong>Gold has fallen ₹2,189/gm (−12.6%) from the Mar 1 peak of ₹17,309. Profit-booking is dominant. Short-term momentum is bearish.</div>
+      <div class="alert a-warn"><strong>⚡ Geopolitical Wild Card</strong>Israel-US-Iran conflict is active. Any escalation triggers sharp safe-haven spikes — gold can jump ₹500–800/gm overnight on war news.</div>
+      <div class="alert a-good"><strong>✅ Long-Term Trend Intact</strong>Despite correction, gold is +91.65% YoY. Central bank buying (190T/quarter) and de-dollarisation remain powerful structural tailwinds for 2026.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════ PAGE 2: PREDICTIONS ══════════════════ -->
+<div class="page" id="pg-predict">
+
+  <div class="g2 mb">
+    <div class="card">
+      <div class="sec"><span>◈</span> Short-Term Prediction (Next 7 Days)</div>
+      <div class="pred-row"><div class="pl">TODAY</div><div class="pb"><div class="pbf" style="width:74%;background:var(--gold-2);"></div></div><div class="pv neut">₹15,120 (22K)</div></div>
+      <div class="pred-row"><div class="pl">SAT 07</div><div class="pb"><div class="pbf" style="width:71%;background:var(--red);"></div></div><div class="pv bear">₹14,900–₹15,200</div></div>
+      <div class="pred-row"><div class="pl">SUN 08</div><div class="pb"><div class="pbf" style="width:70%;background:var(--red);"></div></div><div class="pv bear">₹14,750–₹15,100</div></div>
+      <div class="pred-row"><div class="pl">MON 09</div><div class="pb"><div class="pbf" style="width:73%;background:var(--gold-2);"></div></div><div class="pv neut">₹14,900–₹15,300</div></div>
+      <div class="pred-row"><div class="pl">TUE 10</div><div class="pb"><div class="pbf" style="width:74%;background:var(--gold-2);"></div></div><div class="pv neut">₹14,950–₹15,400</div></div>
+      <div class="pred-row"><div class="pl">WED 11</div><div class="pb"><div class="pbf" style="width:76%;background:var(--green);"></div></div><div class="pv bull">₹15,100–₹15,600</div></div>
+      <div class="pred-row"><div class="pl">THU 12</div><div class="pb"><div class="pbf" style="width:77%;background:var(--green);"></div></div><div class="pv bull">₹15,200–₹15,700</div></div>
+      <div style="margin-top:14px;padding:10px 14px;background:var(--bg-mid);border:1px solid var(--border);border-radius:2px;font-size:13px;color:var(--text-dim);line-height:1.55;">
+        <strong style="color:var(--text-main);">Basis:</strong> Correction trend decelerating. Technical support at ₹14,500. Geopolitical premium persists. Expect stabilisation by Wed 11 Mar.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><span>◈</span> Medium-Term Prediction (Next 3 Months)</div>
+      <div class="pred-row"><div class="pl" style="min-width:90px;">MAR 2026</div><div class="pb"><div class="pbf" style="width:72%;background:var(--gold-2);"></div></div><div class="pv neut">₹14,500–₹16,000</div></div>
+      <div class="pred-row"><div class="pl" style="min-width:90px;">APR 2026</div><div class="pb"><div class="pbf" style="width:78%;background:var(--green);"></div></div><div class="pv bull">₹15,500–₹17,000</div></div>
+      <div class="pred-row"><div class="pl" style="min-width:90px;">MAY 2026</div><div class="pb"><div class="pbf" style="width:82%;background:var(--green);"></div></div><div class="pv bull">₹16,000–₹18,500</div></div>
+      <div class="pred-row"><div class="pl" style="min-width:90px;">JUN 2026</div><div class="pb"><div class="pbf" style="width:79%;background:var(--gold-2);"></div></div><div class="pv neut">₹15,800–₹18,000</div></div>
+      <div style="margin-top:14px;">
+        <div class="kv"><div class="kk">April catalyst</div><div class="kval neut">Akshaya Tritiya demand surge</div></div>
+        <div class="kv"><div class="kk">May catalyst</div><div class="kval bull">Wedding season peak + Akshaya Tritiya</div></div>
+        <div class="kv"><div class="kk">Key risk</div><div class="kval bear">Fed rate-cut delay → USD strength</div></div>
+        <div class="kv"><div class="kk">Comex target</div><div class="kval bull">$5,500–$6,000/oz by Q2 2026</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb">
+    <div class="sec"><span>◈</span> 2026 Annual Price Trajectory (22K ₹/gm — Forecast)</div>
+    <div class="chart-h260"><canvas id="c2"></canvas></div>
+  </div>
+
+  <div class="g3 mb">
+    <div class="card sc-bull">
+      <div class="sec bull" style="border-color:rgba(76,175,125,.15)"><span style="color:var(--green)">▲</span> BULL SCENARIO · 35%</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px;">If: Iran-Israel war escalates, Fed cuts twice, USD weakens</div>
+      <div class="sc-price bull">₹19,000–₹22,000</div>
+      <div class="sc-prob">22K/gm by Dec 2026</div>
+      <div style="margin-top:12px;font-size:13px;color:var(--text-dim);line-height:1.55;">MCX could hit ₹2,00,000/10g. Comex breaks $6,500/oz. This matches J.P.Morgan's long-term $6,000 target. Indian wedding demand + ETF inflows accelerate.</div>
+    </div>
+    <div class="card sc-base" style="border-color:rgba(212,160,23,.3);background:rgba(212,160,23,.06);">
+      <div class="sec neut" style="border-color:rgba(212,160,23,.15)"><span>◈</span> BASE SCENARIO · 50%</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px;">If: Moderate geopolitics, Fed cuts once, INR stable</div>
+      <div class="sc-price neut">₹16,500–₹18,500</div>
+      <div class="sc-prob">22K/gm by Dec 2026</div>
+      <div style="margin-top:12px;font-size:13px;color:var(--text-dim);line-height:1.55;">Consolidation now, then rally into festive season (Oct–Nov). Comex reaches $5,500–$5,800. Strong central bank buying floors the price above ₹15,000 all year.</div>
+    </div>
+    <div class="card sc-bear">
+      <div class="sec bear" style="border-color:rgba(224,85,85,.15)"><span style="color:var(--red)">▼</span> BEAR SCENARIO · 15%</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px;">If: Geopolitical peace deals, Fed holds rates, USD surges</div>
+      <div class="sc-price bear">₹13,500–₹15,500</div>
+      <div class="sc-prob">22K/gm by Dec 2026</div>
+      <div style="margin-top:12px;font-size:13px;color:var(--text-dim);line-height:1.55;">Russia-Ukraine deal + Iran deal simultaneously. DXY surges past 105. ETF outflows + profit-booking deepens correction to 20–25% from peak. Unlikely but possible.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span>◈</span> Price Level Milestones — Coimbatore 22K/gm</div>
+    <div class="chart-h200"><canvas id="c3"></canvas></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════ PAGE 3: SEASONALITY ══════════════════ -->
+<div class="page" id="pg-seasonal">
+
+  <div class="card mb">
+    <div class="sec"><span>◈</span> Gold Seasonality Calendar — Best & Worst Months to Buy in India</div>
+    <div class="cal-grid">
+      <div class="cal-m cal-buy"><span class="cal-icon">✅</span>JAN<div style="font-size:8px;margin-top:4px;opacity:.8;">+2.4% avg</div></div>
+      <div class="cal-m cal-buy"><span class="cal-icon">✅</span>FEB<div style="font-size:8px;margin-top:4px;opacity:.8;">+1.1% avg</div></div>
+      <div class="cal-m cal-hold"><span class="cal-icon">⏳</span>MAR<div style="font-size:8px;margin-top:4px;opacity:.8;">Volatile</div></div>
+      <div class="cal-m cal-buy"><span class="cal-icon">✅</span>APR<div style="font-size:8px;margin-top:4px;opacity:.8;">Aksh.Tri</div></div>
+      <div class="cal-m cal-buy"><span class="cal-icon">✅</span>MAY<div style="font-size:8px;margin-top:4px;opacity:.8;">Wedding↑</div></div>
+      <div class="cal-m cal-buy"><span class="cal-icon">🟢</span>JUN<div style="font-size:8px;margin-top:4px;opacity:.8;">BEST BUY</div></div>
+      <div class="cal-m cal-buy"><span class="cal-icon">🟢</span>JUL<div style="font-size:8px;margin-top:4px;opacity:.8;">CHEAPEST</div></div>
+      <div class="cal-m cal-hold"><span class="cal-icon">⏳</span>AUG<div style="font-size:8px;margin-top:4px;opacity:.8;">Fair</div></div>
+      <div class="cal-m cal-caution"><span class="cal-icon">⚡</span>SEP<div style="font-size:8px;margin-top:4px;opacity:.8;">Rising</div></div>
+      <div class="cal-m cal-sell"><span class="cal-icon">🚫</span>OCT<div style="font-size:8px;margin-top:4px;opacity:.8;">Diwali↑↑</div></div>
+      <div class="cal-m cal-sell"><span class="cal-icon">🚫</span>NOV<div style="font-size:8px;margin-top:4px;opacity:.8;">PEAK</div></div>
+      <div class="cal-m cal-sell"><span class="cal-icon">🚫</span>DEC<div style="font-size:8px;margin-top:4px;opacity:.8;">High</div></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--green);">🟢 Best Buy Window</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--green);">✅ Good to Buy</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold-2);">⏳ Hold / Watch</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--blue);">⚡ Rising — caution</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--red);">🚫 Avoid — Peak Season</span>
+    </div>
+  </div>
+
+  <div class="g2 mb">
+    <div class="card">
+      <div class="sec"><span>◈</span> Average Monthly Returns — Gold (50-Year History)</div>
+      <div class="chart-h260"><canvas id="c4"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="sec"><span>◈</span> Why These Patterns Exist — Root Causes</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">JUNE – JULY (Best Buy)</div>
+          <div class="tl-title">Summer Doldrums</div>
+          <div class="tl-body">Indian wedding season over. No big festivals. Rural farm income low. Jewellers run slow. Demand drops 30–40%. Prices soften. This is when smart buyers strike. Historically 70% of years see price consolidation in Jul–Aug.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">AUGUST – OCTOBER</div>
+          <div class="tl-title">Pre-Festival Buildup</div>
+          <div class="tl-body">Jewellers start stocking up for Navratri, Dussehra, Diwali. Post-harvest rural income rises ~15%. Demand picks up gradually. Prices start climbing. Average +4–7% gain over Aug–Oct historically.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">OCTOBER – NOVEMBER (Peak)</div>
+          <div class="tl-title">Diwali + Dhanteras</div>
+          <div class="tl-body">India's Q4 gold demand is 40% above quarterly average — about 250 tonnes. Dhanteras is the single biggest gold-buying day. Prices peak. Never buy for investment at this time.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">JANUARY – FEBRUARY</div>
+          <div class="tl-title">January Effect + Weddings</div>
+          <div class="tl-body">Portfolio rebalancing. Investors buy gold insurance for the year. Indian winter wedding season runs Oct–Mar. Chinese New Year drives Asian demand. Gold averages +2.4% in January globally over 20 years.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">APRIL – MAY</div>
+          <div class="tl-title">Akshaya Tritiya Rush</div>
+          <div class="tl-body">India's second biggest gold-buying occasion. Summer wedding peak. Prices typically ₹400–600/gm higher than June. Buy before April or after June, not during.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span>◈</span> Seasonal Price Pattern — Typical Year in India (Indexed)</div>
+    <div class="chart-h200"><canvas id="c5"></canvas></div>
+    <div style="margin-top:12px;font-size:13px;color:var(--text-dim);line-height:1.6;">
+      <strong style="color:var(--text-main);">Reading this chart:</strong> The line shows an average year's gold price movement. Notice the dip in June–July (your buying window), the sharp rise into October–November (festive peak), and the January rebound. This pattern repeats in roughly <strong style="color:var(--gold-2);">65–70% of all years</strong>.
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════ PAGE 4: DRIVERS ══════════════════ -->
+<div class="page" id="pg-drivers">
+
+  <div class="card mb">
+    <div class="sec"><span>◈</span> The 8 Forces That Move Gold — Live Scorecard</div>
+    <div class="g2">
+      <div>
+        <div class="frow"><span class="fi">🪖</span><span class="fn">GEOPOLITICS (Iran-Israel)</span><div class="fb"><div class="fbf" style="width:88%;background:var(--gold-2);"></div></div><span class="fv neut">BULLISH</span></div>
+        <div class="frow"><span class="fi">🏦</span><span class="fn">CENTRAL BANK BUYING</span><div class="fb"><div class="fbf" style="width:85%;background:var(--green);"></div></div><span class="fv bull">STRONG</span></div>
+        <div class="frow"><span class="fi">💵</span><span class="fn">US DOLLAR STRENGTH (DXY)</span><div class="fb"><div class="fbf" style="width:65%;background:var(--red);"></div></div><span class="fv bear">BEARISH</span></div>
+        <div class="frow"><span class="fi">📉</span><span class="fn">FED RATE CUT PROBABILITY</span><div class="fb"><div class="fbf" style="width:40%;background:var(--red);"></div></div><span class="fv bear">DIMMING</span></div>
+      </div>
+      <div>
+        <div class="frow"><span class="fi">📊</span><span class="fn">PROFIT BOOKING PRESSURE</span><div class="fb"><div class="fbf" style="width:80%;background:var(--red);"></div></div><span class="fv bear">ACTIVE</span></div>
+        <div class="frow"><span class="fi">💍</span><span class="fn">INDIAN WEDDING DEMAND</span><div class="fb"><div class="fbf" style="width:65%;background:var(--green);"></div></div><span class="fv bull">MODERATE</span></div>
+        <div class="frow"><span class="fi">🛢️</span><span class="fn">CRUDE OIL (Inflation proxy)</span><div class="fb"><div class="fbf" style="width:70%;background:var(--gold-2);"></div></div><span class="fv neut">MIXED</span></div>
+        <div class="frow"><span class="fi">📈</span><span class="fn">GOLD ETF INFLOWS</span><div class="fb"><div class="fbf" style="width:72%;background:var(--green);"></div></div><span class="fv bull">POSITIVE</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 mb">
+    <div class="card">
+      <div class="sec"><span>◈</span> How Each Driver Affects Indian Gold Price</div>
+      <div style="margin-top:4px;">
+        <div class="alert a-info"><strong>💵 USD / INR Rate</strong>If USD strengthens by 1%, Indian gold gets more expensive by ~0.8–1% even if global Comex price is flat. A weak rupee inflates your local gold price. Watch ₹92–₹95 as a critical zone in 2026.</div>
+        <div class="alert a-good"><strong>🏦 Central Bank Buying</strong>RBI + global central banks buying record 585–755 tonnes/quarter. This is the most powerful structural floor. Even during corrections, they buy the dip. This prevents crashes below -25%.</div>
+        <div class="alert a-bad"><strong>📉 Fed Rate Cuts</strong>Every time Fed signals rate cuts, gold rallies (lower opportunity cost of holding gold). In 2025, each cut drove 3–5% spikes. If cuts are delayed in 2026, gold faces headwinds of -5 to -10%.</div>
+        <div class="alert a-warn"><strong>🪖 Geopolitics</strong>Middle East conflict = unpredictable ₹500–₹1,500/gm overnight swings. This is impossible to predict. It's why you should always maintain a 10–15% gold position as insurance regardless of price.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec"><span>◈</span> Gold vs Other Indian Assets — 2025 Returns</div>
+      <div class="chart-h300"><canvas id="c6"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span>◈</span> J.P. Morgan & Expert Forecasts for 2026</div>
+    <div class="g3">
+      <div style="padding:16px;background:var(--bg-mid);border:1px solid var(--border);border-radius:2px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--text-muted);margin-bottom:8px;">J.P. MORGAN GLOBAL RESEARCH</div>
+        <div style="font-family:'Cinzel',serif;font-size:20px;color:var(--gold-1);margin-bottom:6px;">$5,000–$6,000</div>
+        <div style="font-size:13px;color:var(--text-dim);line-height:1.55;">Per ounce by Q4 2026. Central bank demand projected at 585T/quarter. ETF inflows of 250T expected. "Structural bull market with further to run."</div>
+      </div>
+      <div style="padding:16px;background:var(--bg-mid);border:1px solid var(--border);border-radius:2px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--text-muted);margin-bottom:8px;">COINCODEX ALGORITHM</div>
+        <div style="font-family:'Cinzel',serif;font-size:20px;color:var(--gold-1);margin-bottom:6px;">$9,132</div>
+        <div style="font-size:13px;color:var(--text-dim);line-height:1.55;">Per ounce by end-2026 (most aggressive AI model). Near-term bearish: predicts -1.89% in 7 days. Highly speculative — treat as upside scenario only.</div>
+      </div>
+      <div style="padding:16px;background:var(--bg-mid);border:1px solid var(--border);border-radius:2px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--text-muted);margin-bottom:8px;">ICICI DIRECT RESEARCH</div>
+        <div style="font-family:'Cinzel',serif;font-size:20px;color:var(--gold-1);margin-bottom:6px;">₹1,55,000–₹1,60,000</div>
+        <div style="font-size:13px;color:var(--text-dim);line-height:1.55;">MCX 10g target for 2026. Support at ₹1,05,000–₹1,12,000. Moderation rather than sharp reversal. "Structural demand will prevent major crash."</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════ PAGE 5: STRATEGY ══════════════════ -->
+<div class="page" id="pg-strategy">
+
+  <div class="card mb">
+    <div class="sec"><span>◈</span> Your Complete Gold Decision Framework — Coimbatore</div>
+    <div class="dmatrix">
+      <div class="dm-cell">
+        <div class="dm-title bull">✅ BUY — If you are...</div>
+        <div class="dm-li">Long-term investor (1+ year horizon) — gold is up 91.65% YoY</div>
+        <div class="dm-li">Buying in June–July when demand is low and prices softest</div>
+        <div class="dm-li">Buying in installments (SIP/monthly — averages your cost)</div>
+        <div class="dm-li">Preparing for a wedding 6–12 months away</div>
+        <div class="dm-li">Hedging against INR depreciation or global uncertainty</div>
+        <div class="dm-li">Price is near strong support (₹14,500–₹15,000 right now)</div>
+      </div>
+      <div class="dm-cell">
+        <div class="dm-title neut">⏳ HOLD / WAIT — If you are...</div>
+        <div class="dm-li">Already holding gold — sit tight, bull trend intact</div>
+        <div class="dm-li">Trying to buy at the absolute bottom — wait for Day 7+ of correction</div>
+        <div class="dm-li">Watching for MCX stabilisation above ₹1,60,000</div>
+        <div class="dm-li">Monitoring for USD/INR to weaken (bullish for Indian gold)</div>
+        <div class="dm-li">Medium-term trader — wait for the Jun–Jul seasonal dip</div>
+      </div>
+      <div class="dm-cell">
+        <div class="dm-title bear">🚫 AVOID — If you are...</div>
+        <div class="dm-li">Buying for short-term profit — correction still active</div>
+        <div class="dm-li">Buying during Diwali/Dhanteras (Oct–Nov) — peak seasonal price</div>
+        <div class="dm-li">Buying physical gold over ₹50,000 — consider SGBs instead</div>
+        <div class="dm-li">Panic-buying on war news — spike reverses quickly</div>
+        <div class="dm-li">Assuming the ATH of ₹17,309 will hold forever without correction</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 mb">
+    <div class="card">
+      <div class="sec"><span>◈</span> Smart Buying Strategies for Coimbatore</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date" style="color:var(--green);">STRATEGY 1 — Best for Most People</div>
+          <div class="tl-title">Monthly SIP in Gold</div>
+          <div class="tl-body">Invest a fixed amount every month (e.g. ₹5,000–₹10,000). This automatically averages your price across highs and lows. Use Digital Gold on PhonePe/Paytm or Gold ETF on Zerodha. Zero making charges. No GST on ETF. Best risk-adjusted return.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date" style="color:var(--green);">STRATEGY 2 — Best for Investors Over ₹50,000</div>
+          <div class="tl-title">Sovereign Gold Bonds (SGBs)</div>
+          <div class="tl-body">Government-backed. You earn 2.5% annual interest PLUS gold price appreciation. Zero capital gains tax if held to maturity (8 years). No storage risk. Best for pure investment — far superior to physical gold for amounts above ₹50,000.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date" style="color:var(--gold-2);">STRATEGY 3 — Best for Jewellery Buyers</div>
+          <div class="tl-title">Pre-Book in Summer, Collect at Weddings</div>
+          <div class="tl-body">Lock in today's (June–July) price with Coimbatore jeweller. Pay 20–30% advance. Collect during wedding season at the pre-booked lower rate. Saves ₹500–₹1,500/gram typically. Ask jewellers like GRT, Lalitha, Kirtilal for this option.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date" style="color:var(--gold-2);">STRATEGY 4 — Best for Traders</div>
+          <div class="tl-title">Buy the Seasonal Dip (June–July)</div>
+          <div class="tl-body">Historical data: 70% of years see price consolidation in July–August. Average drawdown in Aug is -2.3% from peak. Then gold rallies +4–7% by October as festival season begins. Entry June–July. Exit September–October. Proven, repeatable edge.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><span>◈</span> What to Watch Every Day — Your Checklist</div>
+      <div style="margin-top:4px;">
+        <div class="frow" style="flex-direction:column;align-items:flex-start;gap:6px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--gold-2);">MORNING CHECK (8:30 AM)</div>
+          <div class="dm-li" style="color:var(--text-main);">Check MCX opening: mcxindia.com (opens 9 AM IST)</div>
+          <div class="dm-li" style="color:var(--text-main);">Check USD/INR: ₹92–₹95 = neutral | above ₹96 = gold gets expensive</div>
+          <div class="dm-li" style="color:var(--text-main);">Check Comex spot: gold.org or kitco.com</div>
+        </div>
+        <div class="frow" style="flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--gold-2);">EVENING CHECK (6 PM — After MCX Close)</div>
+          <div class="dm-li" style="color:var(--text-main);">Check IBJA rate: ibja.co — most authoritative India gold rate</div>
+          <div class="dm-li" style="color:var(--text-main);">Check goodreturns.in/gold-rates/coimbatore.html for local rate</div>
+          <div class="dm-li" style="color:var(--text-main);">Compare MCX vs yesterday: +/- ₹200 = sideways | +₹500 = buy signal</div>
+        </div>
+        <div class="frow" style="flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--gold-2);">WEEKLY CHECK (SUNDAY)</div>
+          <div class="dm-li" style="color:var(--text-main);">Review 5-day trend. 3+ days falling = correction. 3+ days rising = rally.</div>
+          <div class="dm-li" style="color:var(--text-main);">Check Fed news, US inflation data (CPI), geopolitical headlines</div>
+          <div class="dm-li" style="color:var(--text-main);">Revisit your BUY/SELL decision with fresh data</div>
+        </div>
+        <div style="margin-top:14px;padding:12px 14px;background:rgba(212,160,23,.06);border:1px solid var(--border);border-radius:2px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--text-muted);margin-bottom:6px;">KEY NUMBERS TO MEMORISE</div>
+          <div class="kv"><div class="kk">Strong floor</div><div class="kval bull">₹14,500/gm (22K)</div></div>
+          <div class="kv"><div class="kk">Buy zone</div><div class="kval bull">₹14,500–₹15,200</div></div>
+          <div class="kv"><div class="kk">Fair value</div><div class="kval neut">₹15,200–₹16,500</div></div>
+          <div class="kv"><div class="kk">Caution zone</div><div class="kval bear">₹16,500–₹17,309</div></div>
+          <div class="kv"><div class="kk">ATH (Mar 1 2026)</div><div class="kval bear">₹17,309/gm (22K)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span>◈</span> Physical Gold vs Other Gold Instruments — Which is Right for You?</div>
+    <table>
+      <tr>
+        <th>TYPE</th><th>BEST FOR</th><th>MAKING CHARGES</th><th>TAX</th><th>LIQUIDITY</th><th>MY VERDICT</th>
+      </tr>
+      <tr>
+        <td style="color:var(--gold-2);">Physical Jewellery</td>
+        <td>Wedding, gifting</td>
+        <td class="bear">10–25% (LOST)</td>
+        <td>3% GST</td>
+        <td>Low</td>
+        <td class="neut">Necessary for weddings. Bad for pure investment.</td>
+      </tr>
+      <tr>
+        <td style="color:var(--gold-2);">Gold Coins/Bars</td>
+        <td>Physical holding</td>
+        <td>1–3%</td>
+        <td>3% GST</td>
+        <td>Medium</td>
+        <td class="neut">Better than jewellery. Storage risk.</td>
+      </tr>
+      <tr>
+        <td style="color:var(--gold-2);">Sovereign Gold Bonds</td>
+        <td>Investment ₹50K+</td>
+        <td class="bull">Zero</td>
+        <td class="bull">Zero (at maturity)</td>
+        <td>Medium</td>
+        <td class="bull">BEST for pure investors. 2.5% interest too.</td>
+      </tr>
+      <tr>
+        <td style="color:var(--gold-2);">Gold ETF (Zerodha)</td>
+        <td>SIP / regular buying</td>
+        <td class="bull">~0.5% fund cost</td>
+        <td>LTCG 20%</td>
+        <td class="bull">Very High</td>
+        <td class="bull">BEST for monthly SIP. No GST. No storage.</td>
+      </tr>
+      <tr>
+        <td style="color:var(--gold-2);">Digital Gold</td>
+        <td>Small amounts</td>
+        <td class="bull">1–3%</td>
+        <td>3% GST</td>
+        <td>High</td>
+        <td class="neut">Good for starting out. Use SGB for larger amounts.</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+<!-- ══════════════════ PAGE 6: CALCULATOR ══════════════════ -->
+<div class="page" id="pg-calc">
+
+  <div class="g2 mb">
+    <div class="card">
+      <div class="sec"><span>◈</span> Jewellery Cost Calculator</div>
+      <div class="g2 mb" style="gap:12px;">
+        <div><label>Karat</label>
+          <select id="karat"><option value="24">24K — ₹15,876/gm</option><option value="22" selected>22K — ₹15,120/gm</option><option value="18">18K — ₹13,039/gm</option></select></div>
+        <div><label>Weight (grams)</label><input type="number" id="wt" value="10" min="0.1" step="0.1"></div>
+        <div><label>Making Charges %</label><input type="number" id="mc" value="12" min="0" max="35"></div>
+        <div><label>Stone/Other Charges (₹)</label><input type="number" id="stone" value="0" min="0"></div>
+      </div>
+      <button class="btn" onclick="calcJewel()">Calculate Total Cost</button>
+      <div class="calc-out" id="jewel-out"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><span>◈</span> Investment Returns Calculator</div>
+      <div class="g2 mb" style="gap:12px;">
+        <div><label>Investment Amount (₹)</label><input type="number" id="inv" value="100000" min="1000"></div>
+        <div><label>Buy Price 22K/gm (₹)</label><input type="number" id="buyprice" value="15120"></div>
+        <div><label>Target Sell Price (₹/gm)</label><input type="number" id="sellprice" value="17000"></div>
+        <div><label>Holding Period (months)</label><input type="number" id="months" value="12" min="1"></div>
+      </div>
+      <button class="btn" onclick="calcInvest()">Calculate Returns</button>
+      <div class="calc-out" id="invest-out"></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="sec"><span>◈</span> SIP Gold Calculator — Monthly Investing</div>
+      <div class="g2 mb" style="gap:12px;">
+        <div><label>Monthly SIP Amount (₹)</label><input type="number" id="sip" value="5000" min="500"></div>
+        <div><label>Duration (months)</label><input type="number" id="sipdur" value="12" min="1"></div>
+        <div><label>Current 22K Price (₹/gm)</label><input type="number" id="sipprice" value="15120"></div>
+        <div><label>Expected Future Price (₹/gm)</label><input type="number" id="sipfuture" value="17000"></div>
+      </div>
+      <button class="btn" onclick="calcSIP()">Calculate SIP Returns</button>
+      <div class="calc-out" id="sip-out"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><span>◈</span> Price Reference — Today's Rates</div>
+      <table>
+        <tr><th>KARAT</th><th>PER GRAM</th><th>PER 10G</th><th>WITH 3% GST</th></tr>
+        <tr><td style="color:var(--gold-1);">24K (999)</td><td>₹15,876</td><td>₹1,58,760</td><td class="bear">₹1,63,523</td></tr>
+        <tr><td style="color:var(--gold-1);">22K (KDM)</td><td>₹15,120</td><td>₹1,51,200</td><td class="bear">₹1,55,736</td></tr>
+        <tr><td style="color:var(--gold-1);">18K</td><td>₹13,039</td><td>₹1,30,390</td><td class="bear">₹1,34,302</td></tr>
+        <tr><td colspan="4" style="padding-top:14px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--text-muted);">MCX FUTURES · 06 MAR 2026</td></tr>
+        <tr><td>MCX April</td><td colspan="2">₹1,62,110 / 10g</td><td class="bear">▼ ₹770</td></tr>
+        <tr><td>Comex Spot</td><td colspan="2">$5,130 / troy oz</td><td class="bear">▼ $52</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- CHARTS & SCRIPTS -->
+<script>
+// CLOCK
+const clockEl = document.getElementById('clock');
+function updateClock() {
+  const n = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+  clockEl.textContent = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+}
+setInterval(updateClock, 1000); updateClock();
+
+// NAV
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  btn.classList.add('active');
+  drawCharts();
+}
+
+// CHART CONFIG
+const GOLD = '#d4a017', GOLD2 = 'rgba(212,160,23,0.2)', RED = '#e05555', GREEN = '#4caf7d', BLUE='#5b9cdb';
+const baseOpts = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{labels:{color:'#5c4e33',font:{family:'JetBrains Mono',size:9},boxWidth:14}},tooltip:{backgroundColor:'#161109',borderColor:'rgba(212,160,23,.3)',borderWidth:1,titleColor:'#f5c842',bodyColor:'#f0e4c3',titleFont:{family:'JetBrains Mono',size:10},bodyFont:{family:'JetBrains Mono',size:10}}},
+  scales:{x:{grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#4a3e28',font:{family:'JetBrains Mono',size:8},maxRotation:30}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4a3e28',font:{family:'JetBrains Mono',size:9}}}}
+};
+
+let chartsDrawn = false;
+function drawCharts() {
+  if (chartsDrawn) return; chartsDrawn = true;
+  setTimeout(() => {
+    // C1 — 8-day trend
+    const c1 = document.getElementById('c1');
+    if (c1) {
+      const g = c1.getContext('2d'), grad = g.createLinearGradient(0,0,0,200);
+      grad.addColorStop(0,'rgba(212,160,23,.25)'); grad.addColorStop(1,'rgba(212,160,23,.01)');
+      new Chart(g, {type:'line',data:{labels:['26F','28F','01M','02M','03M','04M','05M','06M'],datasets:[{label:'22K ₹/gm',data:[14850,15200,15865,15660,15629,15431,15120,15120],borderColor:GOLD,backgroundColor:grad,borderWidth:2,pointBackgroundColor:GOLD,pointRadius:4,fill:true,tension:.4}]},options:{...baseOpts,scales:{x:{...baseOpts.scales.x},y:{...baseOpts.scales.y,ticks:{...baseOpts.scales.y.ticks,callback:v=>'₹'+v.toLocaleString('en-IN')}}}}});
+    }
+    // C2 — 2026 forecast
+    const c2 = document.getElementById('c2');
+    if (c2) {
+      const g = c2.getContext('2d');
+      const gl = g.createLinearGradient(0,0,0,260); gl.addColorStop(0,'rgba(76,175,125,.2)'); gl.addColorStop(1,'rgba(76,175,125,.01)');
+      const gd = g.createLinearGradient(0,0,0,260); gd.addColorStop(0,'rgba(224,85,85,.15)'); gd.addColorStop(1,'rgba(224,85,85,.01)');
+      new Chart(g, {type:'line',data:{
+        labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets:[
+          {label:'Bull Scenario',data:[16200,16800,16000,17000,18500,17000,16500,17500,18000,20000,21000,21500],borderColor:GREEN,backgroundColor:'transparent',borderWidth:1.5,borderDash:[4,3],pointRadius:3,tension:.4},
+          {label:'Base Scenario',data:[15800,16300,15200,16000,17000,15800,15200,16000,16500,17500,18000,18500],borderColor:GOLD,backgroundColor:gl,borderWidth:2,pointRadius:4,fill:true,tension:.4},
+          {label:'Bear Scenario',data:[15000,15200,14500,15000,15500,14500,13800,14000,14500,15000,15500,15500],borderColor:RED,backgroundColor:'transparent',borderWidth:1.5,borderDash:[2,3],pointRadius:2,tension:.4},
+        ]
+      },options:{...baseOpts,scales:{x:{...baseOpts.scales.x},y:{...baseOpts.scales.y,ticks:{...baseOpts.scales.y.ticks,callback:v=>'₹'+v.toLocaleString('en-IN')}}}}});
+    }
+    // C3 — milestones
+    const c3 = document.getElementById('c3');
+    if (c3) {
+      new Chart(c3.getContext('2d'), {type:'bar',data:{
+        labels:['Feb 03\n(30d ago)','Dec 2025','Oct 2025','Jul 2025','Jan 2025','Today\nMar 6','ATH\nMar 1'],
+        datasets:[{label:'22K ₹/gm',data:[14065,14500,13800,12000,9800,15120,15865],backgroundColor:['rgba(212,160,23,.4)','rgba(212,160,23,.4)','rgba(212,160,23,.4)','rgba(212,160,23,.4)','rgba(212,160,23,.4)','rgba(245,200,66,.7)','rgba(224,85,85,.5)'],borderColor:[GOLD,GOLD,GOLD,GOLD,GOLD,'#f5c842',RED],borderWidth:1}]
+      },options:{...baseOpts,plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{...baseOpts.scales.x},y:{...baseOpts.scales.y,ticks:{...baseOpts.scales.y.ticks,callback:v=>'₹'+v.toLocaleString('en-IN')}}}}});
+    }
+    // C4 — monthly avg returns
+    const c4 = document.getElementById('c4');
+    if (c4) {
+      const vals = [2.4,1.1,-0.3,0.8,1.3,-0.5,-0.2,1.2,1.2,0.5,1.6,1.5];
+      new Chart(c4.getContext('2d'), {type:'bar',data:{
+        labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets:[{label:'Avg Monthly Return %',data:vals,backgroundColor:vals.map(v=>v>0?'rgba(76,175,125,.5)':'rgba(224,85,85,.5)'),borderColor:vals.map(v=>v>0?GREEN:RED),borderWidth:1}]
+      },options:{...baseOpts,plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{...baseOpts.scales.x},y:{...baseOpts.scales.y,ticks:{...baseOpts.scales.y.ticks,callback:v=>v+'%'}}}}});
+    }
+    // C5 — seasonal pattern
+    const c5 = document.getElementById('c5');
+    if (c5) {
+      const g = c5.getContext('2d'), grad=g.createLinearGradient(0,0,0,200);
+      grad.addColorStop(0,'rgba(212,160,23,.2)'); grad.addColorStop(1,'rgba(212,160,23,.01)');
+      new Chart(g, {type:'line',data:{
+        labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets:[{label:'Typical Year (Indexed)',data:[102,103,100,101,104,99,97,99,102,107,110,111],borderColor:GOLD,backgroundColor:grad,borderWidth:2,fill:true,tension:.5,pointRadius:4,pointBackgroundColor:GOLD}]
+      },options:{...baseOpts,scales:{x:{...baseOpts.scales.x},y:{...baseOpts.scales.y,ticks:{...baseOpts.scales.y.ticks,callback:v=>v}}}}});
+    }
+    // C6 — asset comparison
+    const c6 = document.getElementById('c6');
+    if (c6) {
+      new Chart(c6.getContext('2d'), {type:'bar',
+        data:{labels:['Gold','Nifty 50','Silver','FD (Bank)','Real Estate','Crypto (avg)','PPF'],
+        datasets:[{label:'2025 Returns %',data:[91.65,18,72,7.5,12,35,7.1],backgroundColor:['rgba(245,200,66,.7)','rgba(91,156,219,.5)','rgba(160,160,160,.5)','rgba(76,175,125,.4)','rgba(130,100,60,.5)','rgba(180,90,90,.5)','rgba(76,175,125,.35)'],borderColor:['#f5c842',BLUE,'#aaa',GREEN,'#8b6432',RED,GREEN],borderWidth:1}]},
+        options:{...baseOpts,indexAxis:'y',plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4a3e28',font:{family:'JetBrains Mono',size:9},callback:v=>v+'%'}},y:{grid:{color:'rgba(255,255,255,.02)'},ticks:{color:'#9e8a62',font:{family:'JetBrains Mono',size:9}}}}}
+      });
+    }
+  }, 100);
+}
+drawCharts();
+
+// CALCULATORS
+const prices = {24:15876,22:15120,18:13039};
+function calcJewel() {
+  const k=document.getElementById('karat').value;
+  const w=parseFloat(document.getElementById('wt').value)||0;
+  const mc=parseFloat(document.getElementById('mc').value)||0;
+  const st=parseFloat(document.getElementById('stone').value)||0;
+  const base=prices[k]*w;
+  const mcc=base*(mc/100);
+  const sub=base+mcc+st;
+  const gst=sub*0.03;
+  const tot=sub+gst;
+  const o=document.getElementById('jewel-out');
+  o.style.display='block';
+  o.innerHTML=`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+    ${[['Gold Cost','₹'+base.toLocaleString('en-IN',{maximumFractionDigits:0}),'var(--text-main)'],['Making','₹'+mcc.toLocaleString('en-IN',{maximumFractionDigits:0}),'var(--text-main)'],['Stone/Other','₹'+st.toLocaleString('en-IN',{maximumFractionDigits:0}),'var(--text-main)'],['GST 3%','₹'+gst.toLocaleString('en-IN',{maximumFractionDigits:0}),'var(--red)'],['TOTAL','₹'+tot.toLocaleString('en-IN',{maximumFractionDigits:0}),'var(--gold-1)']].map(([l,v,c])=>`<div style="text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--text-muted);margin-bottom:4px;">${l}</div><div style="font-family:'Cinzel',serif;font-size:16px;color:${c};">${v}</div></div>`).join('')}
+  </div>`;
+}
+
+function calcInvest() {
+  const inv=parseFloat(document.getElementById('inv').value)||0;
+  const bp=parseFloat(document.getElementById('buyprice').value)||1;
+  const sp=parseFloat(document.getElementById('sellprice').value)||1;
+  const mo=parseFloat(document.getElementById('months').value)||1;
+  const grams=inv/bp;
+  const saleVal=grams*sp;
+  const profit=saleVal-inv;
+  const pct=(profit/inv)*100;
+  const ann=(pct/mo)*12;
+  const o=document.getElementById('invest-out');
+  o.style.display='block';
+  o.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+    ${[['Grams Bought',grams.toFixed(2)+'g','var(--gold-1)'],['Sale Value','₹'+saleVal.toLocaleString('en-IN',{maximumFractionDigits:0}),'var(--text-main)'],['Profit/Loss','₹'+profit.toLocaleString('en-IN',{maximumFractionDigits:0}),profit>=0?'var(--green)':'var(--red)'],['Annualised',ann.toFixed(1)+'%',ann>=0?'var(--green)':'var(--red)']].map(([l,v,c])=>`<div style="text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--text-muted);margin-bottom:4px;">${l}</div><div style="font-family:'Cinzel',serif;font-size:16px;color:${c};">${v}</div></div>`).join('')}
+  </div>`;
+}
+
+function calcSIP() {
+  const sip=parseFloat(document.getElementById('sip').value)||0;
+  const dur=parseFloat(document.getElementById('sipdur').value)||1;
+  const bp=parseFloat(document.getElementById('sipprice').value)||1;
+  const fp=parseFloat(document.getElementById('sipfuture').value)||1;
+  const totalInv=sip*dur;
+  const totalGrams=totalInv/bp;
+  const finalVal=totalGrams*fp;
+  const profit=finalVal-totalInv;
+  const pct=(profit/totalInv)*100;
+  const o=document.getElementById('sip-out');
+  o.style.display='block';
+  o.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+    ${[['Total Invested','₹'+totalInv.toLocaleString('en-IN'),'var(--text-main)'],['Gold Acquired',totalGrams.toFixed(2)+'g','var(--gold-1)'],['Final Value','₹'+Math.round(finalVal).toLocaleString('en-IN'),profit>=0?'var(--green)':'var(--red)'],['Return',pct.toFixed(1)+'%',pct>=0?'var(--green)':'var(--red)']].map(([l,v,c])=>`<div style="text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--text-muted);margin-bottom:4px;">${l}</div><div style="font-family:'Cinzel',serif;font-size:16px;color:${c};">${v}</div></div>`).join('')}
+  </div><div style="margin-top:10px;font-size:13px;color:var(--text-dim);">Note: SIP averages cost across months — actual average price will be between buy & future price.</div>`;
+}
+</script>
+</body>
+</html>
